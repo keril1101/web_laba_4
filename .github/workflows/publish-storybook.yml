@@ -1,0 +1,34 @@
+name: Publish MopsUI Storybook
+on:
+  push:
+    branches: [main]
+    paths:
+      - MopsUI_Storybook_v1.2.0_deploy.zip
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: mopsui-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack Storybook
+        run: |
+          echo 'cc275bac01b611bf4fb047b6f952a386bfbf80f6e3252220072dcba3267cf106  MopsUI_Storybook_v1.2.0_deploy.zip' | sha256sum --check
+          unzip -q MopsUI_Storybook_v1.2.0_deploy.zip -d public
+          test -s public/index.html
+          test -s public/iframe.html
+          test -s public/index.json
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment
